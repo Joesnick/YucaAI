@@ -1,9 +1,8 @@
 # YucaAI
 
-YucaAI clasifica fotografías de hojas de yuca en tres clases: hoja sana (`healthy`), estría parda (`cbsd`, *Cassava Brown Streak Disease*) y mosaico (`cmd`, *Cassava Mosaic Disease*). Es un proyecto del curso de Inteligencia Artificial de la Universidad Surcolombiana.
+YucaAI clasifica fotografías de hojas de yuca en tres clases: hoja sana (`healthy`), estría parda (`cbsd`, _Cassava Brown Streak Disease_) y mosaico (`cmd`, _Cassava Mosaic Disease_). Es un proyecto del curso de Inteligencia Artificial de la Universidad Surcolombiana.
 
 La aplicación entrega puntuaciones de un modelo de aprendizaje automático; no constituye un diagnóstico agronómico definitivo. Ante síntomas en cultivo, el resultado debe confirmarse con personal técnico o un laboratorio fitosanitario.
-
 
 ## Tabla de contenidos
 
@@ -137,7 +136,7 @@ Coloque estos cinco archivos en `backend/models/` con estos nombres exactos:
 
 `requirements.txt` instala PyTorch desde el índice CPU oficial (`--extra-index-url`), por lo que no descarga la versión con CUDA.
 
-Los modelos se distribuyen por separado, no en el repositorio. El enlace de [Google Drive](https://drive.google.com/file/d/16Fopu-MjvG2FEK1jEhh5f5HiD7Vg4jpH/view?usp=drive_link) contiene la versión anterior (4 CNN) y debe actualizarse con los archivos de esta lista.
+Los modelos se distribuyen por separado, no en el repositorio. El enlace de [Google Drive](https://drive.google.com/file/d/1JB4DoVVh0xTXLKT4oia_5yRvR2Dvjuyf/view?usp=sharing) contiene la versión anterior (4 CNN) y debe actualizarse con los archivos de esta lista.
 
 Para desarrollo puede añadir `--reload`:
 
@@ -168,8 +167,6 @@ curl.exe -F "file=@C:\ruta\a\hoja.jpg" http://localhost:8000/predict
 | `GET /`         | Salud; devuelve estado, servicio, clases y endpoints. Incluye `accuracy_test`, que debe interpretarse como exploratoria. |
 | `GET /docs`     | Interfaz Swagger de FastAPI.                                                                                             |
 | `POST /predict` | Recibe `multipart/form-data` con el campo obligatorio `file`.                                                            |
-
-
 
 ```json
 {
@@ -213,8 +210,7 @@ El último ejemplo corresponde a un 400. Un error interno usa HTTP 500 y el camp
 3. El ensamble pondera Swin-T con 0,5, ViT-S/16 con 0,2, EfficientNetV2B0 con 0,2 y DenseNet121 con 0,1. MobileNetV3Large obtuvo peso 0 y no se carga.
 4. Se prioriza CBSD si su probabilidad es al menos 0,35. Si no, se prioriza CMD si alcanza 0,50. En otro caso se usa la clase de mayor probabilidad.
 
-Los pesos y umbrales se eligieron con el conjunto de validación y se leen de `models/ensamble_despliegue.json`.
-5. El validador rechaza una imagen si no contiene al menos 5 % de verde de hoja o 25 % de marrón de hoja enferma, o si su región central no tiene al menos 15 % de contenido vegetal. Advierte, sin rechazar, ante textura inusual, confianza máxima menor a 55 % o entropía mayor a 0,85.
+Los pesos y umbrales se eligieron con el conjunto de validación y se leen de `models/ensamble_despliegue.json`. 5. El validador rechaza una imagen si no contiene al menos 5 % de verde de hoja o 25 % de marrón de hoja enferma, o si su región central no tiene al menos 15 % de contenido vegetal. Advierte, sin rechazar, ante textura inusual, confianza máxima menor a 55 % o entropía mayor a 0,85.
 
 Por los umbrales, `prediccion` puede diferir de la clase con la mayor probabilidad. El frontend debe mostrar la clase reportada por el servidor. El campo `confiable` es verdadero cuando la confianza de la clase elegida es al menos 0,70.
 
@@ -239,18 +235,18 @@ npm run preview
 
 En PowerShell, sustituya `cp` por `Copy-Item`. Las variables `VITE_*` se leen al arrancar Vite; reinicie `npm run dev` después de cambiar `.env`.
 
-| Variable                | Valor de `.env.example`   | Uso                                            |
-| ----------------------- | ------------------------- | ---------------------------------------------- |
-| `VITE_API_BASE_URL`     | `http://localhost:8000`   | URL del backend, sin `/api`.                   |
-| `VITE_API_HEALTH_PATH`  | `/`                       | Ruta de salud.                                 |
-| `VITE_API_PREDICT_PATH` | `/predict`                | Ruta de predicción.                            |
-| `VITE_API_IMAGE_FIELD`  | `file`                    | Campo multipart de la imagen.                  |
-| `VITE_API_TIMEOUT_MS`   | `90000`                   | Tiempo máximo de la solicitud en milisegundos. |
-| `VITE_MODEL_NAME`       | `Ensamble CNN + Transformer` | Nombre visible del sistema de inferencia.   |
-| `VITE_API_MODEL_ID`     | vacío                     | No se envía al backend actual.                 |
-| `VITE_API_MODEL_FIELD`  | vacío                     | Nombre del campo opcional para otro backend.   |
-| `VITE_IMAGE_PLANT`      | `images/yuca.webp`        | Imagen visual de marca.                        |
-| `VITE_IMAGE_LEAF`       | `images/yuca_hoja.webp`   | Imagen ilustrativa de la carga.                |
+| Variable                | Valor de `.env.example`      | Uso                                            |
+| ----------------------- | ---------------------------- | ---------------------------------------------- |
+| `VITE_API_BASE_URL`     | `http://localhost:8000`      | URL del backend, sin `/api`.                   |
+| `VITE_API_HEALTH_PATH`  | `/`                          | Ruta de salud.                                 |
+| `VITE_API_PREDICT_PATH` | `/predict`                   | Ruta de predicción.                            |
+| `VITE_API_IMAGE_FIELD`  | `file`                       | Campo multipart de la imagen.                  |
+| `VITE_API_TIMEOUT_MS`   | `90000`                      | Tiempo máximo de la solicitud en milisegundos. |
+| `VITE_MODEL_NAME`       | `Ensamble CNN + Transformer` | Nombre visible del sistema de inferencia.      |
+| `VITE_API_MODEL_ID`     | vacío                        | No se envía al backend actual.                 |
+| `VITE_API_MODEL_FIELD`  | vacío                        | Nombre del campo opcional para otro backend.   |
+| `VITE_IMAGE_PLANT`      | `images/yuca.webp`           | Imagen visual de marca.                        |
+| `VITE_IMAGE_LEAF`       | `images/yuca_hoja.webp`      | Imagen ilustrativa de la carga.                |
 
 La pantalla permite seleccionar, arrastrar o tomar una imagen con el selector nativo. Acepta JPEG, PNG y WebP; el código no fija un límite de tamaño. Valida formato y que el navegador pueda decodificar la imagen, muestra una vista previa y estados de carga, cancelación y error. El resultado incluye clase, barras de puntuación, recomendación del servidor y advertencias. Una respuesta `valid: false` se muestra como imagen rechazada, con razón y sugerencias, sin barras.
 
@@ -268,30 +264,30 @@ El botón “Tomar foto” usa el selector nativo con `capture="environment"`; n
 
 ## Solución de problemas
 
-| Síntoma                                 | Causa probable                                             | Solución                                                                                           |
-| --------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| “Backend sin conexión” o error CORS     | Backend apagado, URL incorrecta o origen no permitido.     | Compruebe `GET /`, revise `VITE_API_BASE_URL` y CORS.                                              |
-| 404 en `/predict`                       | URL base con `/api` adicional.                             | Use `http://localhost:8000`, sin `/api`.                                                           |
-| `FileNotFoundError` de un modelo        | Falta un archivo o el nombre no coincide.                  | Coloque los cinco archivos de la sección *Modelos y ejecución* en `backend/models/`.               |
-| Error instalando TensorFlow             | Python 3.14, arquitectura de 32 bits o entorno incorrecto. | Use Python 3.10–3.13 de 64 bits, preferiblemente 3.12, y cree de nuevo `.venv`.                    |
-| `Activate.ps1` bloqueado                | Política de ejecución de PowerShell.                       | Ejecute `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y active de nuevo el entorno. |
-| Tiempo agotado en la primera predicción | Carga inicial, compilación o inferencia CPU.               | Espere; el timeout del frontend es 90 000 ms.                                                      |
+| Síntoma                                 | Causa probable                                             | Solución                                                                                                          |
+| --------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| “Backend sin conexión” o error CORS     | Backend apagado, URL incorrecta o origen no permitido.     | Compruebe `GET /`, revise `VITE_API_BASE_URL` y CORS.                                                             |
+| 404 en `/predict`                       | URL base con `/api` adicional.                             | Use `http://localhost:8000`, sin `/api`.                                                                          |
+| `FileNotFoundError` de un modelo        | Falta un archivo o el nombre no coincide.                  | Coloque los cinco archivos de la sección _Modelos y ejecución_ en `backend/models/`.                              |
+| Error instalando TensorFlow             | Python 3.14, arquitectura de 32 bits o entorno incorrecto. | Use Python 3.10–3.13 de 64 bits, preferiblemente 3.12, y cree de nuevo `.venv`.                                   |
+| `Activate.ps1` bloqueado                | Política de ejecución de PowerShell.                       | Ejecute `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y active de nuevo el entorno.                |
+| Tiempo agotado en la primera predicción | Carga inicial, compilación o inferencia CPU.               | Espere; el timeout del frontend es 90 000 ms.                                                                     |
 | Puerto 8000 ocupado                     | Otro proceso escucha en ese puerto.                        | Identifique el PID con `netstat -ano \| findstr :8000` y cierre ese proceso o use otro puerto y actualice `.env`. |
-| `.env` no se aplica                     | Vite ya estaba iniciado.                                   | Detenga y reinicie `npm run dev`.                                                                  |
-| Foto iPhone en HEIC                     | El frontend no admite HEIC/HEIF.                           | Use “Más compatible” en iPhone o exporte la foto a JPEG.                                           |
+| `.env` no se aplica                     | Vite ya estaba iniciado.                                   | Detenga y reinicie `npm run dev`.                                                                                 |
+| Foto iPhone en HEIC                     | El frontend no admite HEIC/HEIF.                           | Use “Más compatible” en iPhone o exporte la foto a JPEG.                                                          |
 
 ## Resultados del proyecto
 
 Resultados en un conjunto de prueba de 1.998 fotos reales que los modelos no vieron durante el entrenamiento.
 
-| Elemento | Resultado | Nota |
-| --- | --- | --- |
-| Dataset | 13.311 fotos reales; ≈ 4.400 por clase | Partición 70/15/15 por grupos de fotos casi idénticas (pHash), sin fuga de datos entre entrenamiento, validación y prueba. |
-| Swin-T | 90,39 % exactitud | Mejor modelo individual. |
-| ViT-S/16 | 89,99 % exactitud | |
-| EfficientNetV2B0 | 87,29 % exactitud | Mejor CNN. |
-| DenseNet121 | 85,84 % exactitud | |
-| **Ensamble heterogéneo (en la aplicación)** | **91,44 % exactitud; F1 macro 0,914** | Pesos y umbrales elegidos en validación. Sube la detección de CBSD de 79,9 % (Swin-T) a 87,2 %. |
+| Elemento                                    | Resultado                              | Nota                                                                                                                       |
+| ------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Dataset                                     | 13.311 fotos reales; ≈ 4.400 por clase | Partición 70/15/15 por grupos de fotos casi idénticas (pHash), sin fuga de datos entre entrenamiento, validación y prueba. |
+| Swin-T                                      | 90,39 % exactitud                      | Mejor modelo individual.                                                                                                   |
+| ViT-S/16                                    | 89,99 % exactitud                      |                                                                                                                            |
+| EfficientNetV2B0                            | 87,29 % exactitud                      | Mejor CNN.                                                                                                                 |
+| DenseNet121                                 | 85,84 % exactitud                      |                                                                                                                            |
+| **Ensamble heterogéneo (en la aplicación)** | **91,44 % exactitud; F1 macro 0,914**  | Pesos y umbrales elegidos en validación. Sube la detección de CBSD de 79,9 % (Swin-T) a 87,2 %.                            |
 
 ## Créditos
 

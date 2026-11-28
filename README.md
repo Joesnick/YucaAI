@@ -136,7 +136,7 @@ Coloque estos cinco archivos en `backend/models/` con estos nombres exactos:
 
 `requirements.txt` instala PyTorch desde el índice CPU oficial (`--extra-index-url`), por lo que no descarga la versión con CUDA.
 
-Los modelos se distribuyen por separado, no en el repositorio. El enlace de [Google Drive](https://drive.google.com/file/d/1JB4DoVVh0xTXLKT4oia_5yRvR2Dvjuyf/view?usp=sharing) contiene la versión anterior (4 CNN) y debe actualizarse con los archivos de esta lista.
+Los modelos se distribuyen por separado, no en el repositorio: descargue `modelos.zip` desde [Google Drive](https://drive.google.com/file/d/1JB4DoVVh0xTXLKT4oia_5yRvR2Dvjuyf/view?usp=sharing) y descomprímalo de modo que los cinco archivos queden directamente en `backend/models/`.
 
 Para desarrollo puede añadir `--reload`:
 

@@ -18,7 +18,7 @@ from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from models import cargar_modelos
+from models import cargar_modelos, obtener_modelos
 from inference import predecir
 from validator import validar_imagen
 
@@ -26,10 +26,10 @@ from validator import validar_imagen
 app = FastAPI(
     title="Detector de Enfermedades en Yuca",
     description=(
-        "Sistema ensemble con 4 modelos CNN + TTA para detectar CBSD, CMD "
-        "o hojas sanas. Accuracy: 96.74% en el conjunto de test."
+        "Ensamble heterogéneo (CNN + Transformers) con TTA para detectar CBSD, CMD "
+        "u hojas sanas. Exactitud: 91.44% en un conjunto de prueba independiente."
     ),
-    version="1.0.0"
+    version="2.0.0"
 )
 
 # Permitir CORS para el frontend
@@ -72,9 +72,9 @@ DEBUG_ENABLED = os.getenv("YUCAAI_DEBUG", "") == "1"
 
 @app.on_event("startup")
 async def startup_event():
-    """Carga los 4 modelos al iniciar el servidor."""
+    """Carga los modelos del ensamble al iniciar el servidor."""
     print("Iniciando servidor...")
-    cargar_modelos("models")
+    cargar_modelos(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"))
     if DEBUG_ENABLED:
         os.makedirs(DEBUG_DIR, exist_ok=True)
         print("Guardado de imágenes de depuración habilitado.")
@@ -87,7 +87,8 @@ async def raiz():
     return {
         'status': 'ok',
         'servicio': 'Detector de Yuca - Ensemble',
-        'accuracy_test': '96.74%',
+        'accuracy_test': '91.44%',
+        'modelos': list(obtener_modelos().keys()),
         'clases': list(NOMBRES.keys()),
         'endpoints': {
             'predict': 'POST /predict (multipart/form-data con campo "file")',

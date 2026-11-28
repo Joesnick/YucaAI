@@ -160,11 +160,11 @@ curl.exe -F "file=@C:\ruta\a\hoja.jpg" http://localhost:8000/predict
 
 ### Contrato HTTP
 
-| Método y ruta | Uso |
-| --- | --- |
-| `GET /` | Salud; devuelve estado, servicio, clases y endpoints. Incluye `accuracy_test`, que debe interpretarse como exploratoria. |
-| `GET /docs` | Interfaz Swagger de FastAPI. |
-| `POST /predict` | Recibe `multipart/form-data` con el campo obligatorio `file`. |
+| Método y ruta   | Uso                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `GET /`         | Salud; devuelve estado, servicio, clases y endpoints. Incluye `accuracy_test`, que debe interpretarse como exploratoria. |
+| `GET /docs`     | Interfaz Swagger de FastAPI.                                                                                             |
+| `POST /predict` | Recibe `multipart/form-data` con el campo obligatorio `file`.                                                            |
 
 
 
@@ -188,7 +188,11 @@ curl.exe -F "file=@C:\ruta\a\hoja.jpg" http://localhost:8000/predict
   "confiable": false,
   "message": "La imagen no parece una hoja de yuca válida.",
   "razon": "...",
-  "metricas_validacion": { "confianza_modelo": 0.36, "entropia": 0.91, "ratio_vegetal": 0.02 },
+  "metricas_validacion": {
+    "confianza_modelo": 0.36,
+    "entropia": 0.91,
+    "ratio_vegetal": 0.02
+  },
   "sugerencias": ["...", "...", "..."]
 }
 ```
@@ -230,18 +234,18 @@ npm run preview
 
 En PowerShell, sustituya `cp` por `Copy-Item`. Las variables `VITE_*` se leen al arrancar Vite; reinicie `npm run dev` después de cambiar `.env`.
 
-| Variable | Valor de `.env.example` | Uso |
-| --- | --- | --- |
-| `VITE_API_BASE_URL` | `http://localhost:8000` | URL del backend, sin `/api`. |
-| `VITE_API_HEALTH_PATH` | `/` | Ruta de salud. |
-| `VITE_API_PREDICT_PATH` | `/predict` | Ruta de predicción. |
-| `VITE_API_IMAGE_FIELD` | `file` | Campo multipart de la imagen. |
-| `VITE_API_TIMEOUT_MS` | `90000` | Tiempo máximo de la solicitud en milisegundos. |
-| `VITE_MODEL_NAME` | `Ensamble de 4 CNN + TTA` | Nombre visible del sistema de inferencia. |
-| `VITE_API_MODEL_ID` | vacío | No se envía al backend actual. |
-| `VITE_API_MODEL_FIELD` | vacío | Nombre del campo opcional para otro backend. |
-| `VITE_IMAGE_PLANT` | `images/yuca.webp` | Imagen visual de marca. |
-| `VITE_IMAGE_LEAF` | `images/yuca_hoja.webp` | Imagen ilustrativa de la carga. |
+| Variable                | Valor de `.env.example`   | Uso                                            |
+| ----------------------- | ------------------------- | ---------------------------------------------- |
+| `VITE_API_BASE_URL`     | `http://localhost:8000`   | URL del backend, sin `/api`.                   |
+| `VITE_API_HEALTH_PATH`  | `/`                       | Ruta de salud.                                 |
+| `VITE_API_PREDICT_PATH` | `/predict`                | Ruta de predicción.                            |
+| `VITE_API_IMAGE_FIELD`  | `file`                    | Campo multipart de la imagen.                  |
+| `VITE_API_TIMEOUT_MS`   | `90000`                   | Tiempo máximo de la solicitud en milisegundos. |
+| `VITE_MODEL_NAME`       | `Ensamble de 4 CNN + TTA` | Nombre visible del sistema de inferencia.      |
+| `VITE_API_MODEL_ID`     | vacío                     | No se envía al backend actual.                 |
+| `VITE_API_MODEL_FIELD`  | vacío                     | Nombre del campo opcional para otro backend.   |
+| `VITE_IMAGE_PLANT`      | `images/yuca.webp`        | Imagen visual de marca.                        |
+| `VITE_IMAGE_LEAF`       | `images/yuca_hoja.webp`   | Imagen ilustrativa de la carga.                |
 
 La pantalla permite seleccionar, arrastrar o tomar una imagen con el selector nativo. Acepta JPEG, PNG y WebP; el código no fija un límite de tamaño. Valida formato y que el navegador pueda decodificar la imagen, muestra una vista previa y estados de carga, cancelación y error. El resultado incluye clase, barras de puntuación, recomendación del servidor y advertencias. Una respuesta `valid: false` se muestra como imagen rechazada, con razón y sugerencias, sin barras.
 
@@ -259,29 +263,29 @@ El botón “Tomar foto” usa el selector nativo con `capture="environment"`; n
 
 ## Solución de problemas
 
-| Síntoma | Causa probable | Solución |
-| --- | --- | --- |
-| “Backend sin conexión” o error CORS | Backend apagado, URL incorrecta o origen no permitido. | Compruebe `GET /`, revise `VITE_API_BASE_URL` y CORS. |
-| 404 en `/predict` | URL base con `/api` adicional. | Use `http://localhost:8000`, sin `/api`. |
-| `FileNotFoundError` de `.keras` | Falta un modelo o el nombre no coincide. | Descargue los cuatro archivos y colóquelos en `backend/models/`. |
-| Error instalando TensorFlow | Python 3.14, arquitectura de 32 bits o entorno incorrecto. | Use Python 3.10–3.13 de 64 bits, preferiblemente 3.12, y cree de nuevo `.venv`. |
-| `Activate.ps1` bloqueado | Política de ejecución de PowerShell. | Ejecute `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y active de nuevo el entorno. |
-| Tiempo agotado en la primera predicción | Carga inicial, compilación o inferencia CPU. | Espere; el timeout del frontend es 90 000 ms. |
-| Puerto 8000 ocupado | Otro proceso escucha en ese puerto. | Identifique el PID con `netstat -ano | findstr :8000` y cierre ese proceso o use otro puerto y actualice `.env`. |
-| `.env` no se aplica | Vite ya estaba iniciado. | Detenga y reinicie `npm run dev`. |
-| Foto iPhone en HEIC | El frontend no admite HEIC/HEIF. | Use “Más compatible” en iPhone o exporte la foto a JPEG. |
+| Síntoma                                 | Causa probable                                             | Solución                                                                                           |
+| --------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| “Backend sin conexión” o error CORS     | Backend apagado, URL incorrecta o origen no permitido.     | Compruebe `GET /`, revise `VITE_API_BASE_URL` y CORS.                                              |
+| 404 en `/predict`                       | URL base con `/api` adicional.                             | Use `http://localhost:8000`, sin `/api`.                                                           |
+| `FileNotFoundError` de `.keras`         | Falta un modelo o el nombre no coincide.                   | Descargue los cuatro archivos y colóquelos en `backend/models/`.                                   |
+| Error instalando TensorFlow             | Python 3.14, arquitectura de 32 bits o entorno incorrecto. | Use Python 3.10–3.13 de 64 bits, preferiblemente 3.12, y cree de nuevo `.venv`.                    |
+| `Activate.ps1` bloqueado                | Política de ejecución de PowerShell.                       | Ejecute `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y active de nuevo el entorno. |
+| Tiempo agotado en la primera predicción | Carga inicial, compilación o inferencia CPU.               | Espere; el timeout del frontend es 90 000 ms.                                                      |
+| Puerto 8000 ocupado                     | Otro proceso escucha en ese puerto.                        | Identifique el PID con `netstat -ano \| findstr :8000` y cierre ese proceso o use otro puerto y actualice `.env`. |
+| `.env` no se aplica                     | Vite ya estaba iniciado.                                   | Detenga y reinicie `npm run dev`.                                                                  |
+| Foto iPhone en HEIC                     | El frontend no admite HEIC/HEIF.                           | Use “Más compatible” en iPhone o exporte la foto a JPEG.                                           |
 
 ## Resultados del proyecto
 
 Los siguientes valores provienen del artículo integrado y deben interpretarse con sus limitaciones.
 
-| Elemento | Resultado | Nota |
-| --- | --- | --- |
-| Dataset | 35.001 imágenes; 11.667 por clase | División por clase: 8.166 entrenamiento, 1.750 validación y 1.751 prueba. El aumento de datos se aplicó antes de dividir, lo que puede sobrestimar métricas. |
-| DenseNet121 | 93,20 % exactitud; F1 macro 0,9317 | Resultado en prueba informado por el artículo. |
-| EfficientNetV2B0 | 93,11 % exactitud | Resultado en prueba informado por el artículo. |
-| MobileNetV3Large | 92,33 % exactitud; 3,00 M parámetros | Resultado en prueba informado por el artículo. |
-| Ensamble con umbrales | 96,74 % | Exploratorio: pesos y umbrales se eligieron usando etiquetas del mismo conjunto de prueba. No es una precisión validada; requiere datos independientes. |
+| Elemento              | Resultado                            | Nota                                                                                                                                                         |
+| --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dataset               | 35.001 imágenes; 11.667 por clase    | División por clase: 8.166 entrenamiento, 1.750 validación y 1.751 prueba. El aumento de datos se aplicó antes de dividir, lo que puede sobrestimar métricas. |
+| DenseNet121           | 93,20 % exactitud; F1 macro 0,9317   | Resultado en prueba informado por el artículo.                                                                                                               |
+| EfficientNetV2B0      | 93,11 % exactitud                    | Resultado en prueba informado por el artículo.                                                                                                               |
+| MobileNetV3Large      | 92,33 % exactitud; 3,00 M parámetros | Resultado en prueba informado por el artículo.                                                                                                               |
+| Ensamble con umbrales | 96,74 %                              | Exploratorio: pesos y umbrales se eligieron usando etiquetas del mismo conjunto de prueba. No es una precisión validada; requiere datos independientes.      |
 
 
 ## Créditos

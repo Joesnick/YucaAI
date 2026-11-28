@@ -1,7 +1,5 @@
 import { API_CONFIG } from '../../config/api';
-import { APP_CONFIG } from '../../config/app';
 import { BackendStatusPill } from '../common/BackendStatusPill';
-import { ThemeToggle } from '../common/ThemeToggle';
 import { BrandMark } from './BrandMark';
 
 export function Sidebar() {
@@ -13,7 +11,6 @@ export function Sidebar() {
       <p className="mt-1 text-sm text-brand-100/80">Ejecutado en el servidor</p>
       <div className="mt-3"><BackendStatusPill /></div>
     </section></div>
-    <div className="space-y-3"><ThemeToggle /><p className="px-1 text-[11px] text-brand-100/70">Modelo ejecutado desde el backend · v{APP_CONFIG.version}</p>
-    </div>
+    
   </aside></div>;
 }

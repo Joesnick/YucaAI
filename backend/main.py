@@ -156,7 +156,7 @@ async def predict(file: UploadFile = File(...)):
         probs_array = np.array([
             resultado['probabilidades'][c] for c in ['cbsd', 'cmd', 'healthy']
         ])
-        validacion = validar_imagen(img_rgb, probs_array)
+        validacion = validar_imagen(img_rgb, probs_array, resultado['votos'])
 
         # -------------------------------------------------------------
         # 6. Si NO es válida, rechazar con mensaje claro
@@ -183,7 +183,7 @@ async def predict(file: UploadFile = File(...)):
         # 7. Respuesta exitosa
         # -------------------------------------------------------------
         clase = resultado['clase']
-        es_confiable = resultado['confianza'] >= UMBRAL_CONFIABLE
+        es_confiable = resultado['confianza'] >= UMBRAL_CONFIABLE and not validacion['dudosa']
 
         return {
             'valid': True,
@@ -196,6 +196,8 @@ async def predict(file: UploadFile = File(...)):
             },
             'recomendacion': RECOMENDACIONES[clase],
             'advertencias': validacion['advertencias'],
+            'dudosa': validacion['dudosa'],
+            'votos': resultado['votos'],
             'metricas_validacion': {
                 'ratio_vegetal': round(validacion['ratio_vegetal'], 4),
                 'entropia': round(validacion['entropia'], 4),

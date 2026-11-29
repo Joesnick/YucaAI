@@ -106,5 +106,7 @@ def predecir(img_rgb: np.ndarray) -> dict:
         'probabilidades': {
             CLASES[i]: float(probs_ensemble[i]) for i in range(len(CLASES))
         },
-        'confianza': float(probs_ensemble[clase_idx])
+        'confianza': float(probs_ensemble[clase_idx]),
+        # clase que elige cada red por separado (para detectar desacuerdo)
+        'votos': {nombre: CLASES[int(np.argmax(p))] for nombre, p in probs_por_modelo.items()},
     }

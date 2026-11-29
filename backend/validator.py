@@ -48,12 +48,26 @@ def analizar_textura(img_rgb: np.ndarray) -> dict:
     return {'densidad_bordes': densidad, 'varianza_laplaciano': varianza}
 
 
+def analizar_verde_plano(img_rgb: np.ndarray) -> float:
+    """Fracción del verde que es color plano (sin textura ni ruido de cámara).
+    Una hoja real siempre tiene nervaduras y ruido; un mapa, dibujo o captura tiene verde liso.
+    Medido: hojas del dataset ≤ 0,43 (600 fotos); mapa sintético 0,61."""
+    h, w = img_rgb.shape[:2]
+    s = 256 / max(h, w)
+    img = cv2.resize(img_rgb, (max(int(w * s), 1), max(int(h * s), 1)), interpolation=cv2.INTER_AREA)
+    gris = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    media = cv2.blur(gris, (5, 5))
+    desv = np.sqrt(np.maximum(cv2.blur(gris * gris, (5, 5)) - media * media, 0))
+    verde = cv2.inRange(cv2.cvtColor(img, cv2.COLOR_RGB2HSV), (35, 40, 50), (85, 255, 255)) > 0
+    return float((verde & (desv < 1.0)).sum() / max(verde.sum(), 1))
+
+
 def calcular_entropia(probs: np.ndarray) -> float:
     probs = np.clip(probs, 1e-10, 1.0)
     return float(-np.sum(probs * np.log(probs)) / np.log(len(probs)))
 
 
-def validar_imagen(img_rgb: np.ndarray, probs_ensemble: np.ndarray) -> dict:
+def validar_imagen(img_rgb: np.ndarray, probs_ensemble: np.ndarray, votos: dict | None = None) -> dict:
     """
     Validación en cascada:
 
@@ -62,6 +76,8 @@ def validar_imagen(img_rgb: np.ndarray, probs_ensemble: np.ndarray) -> dict:
 
     PASO 2 (OBLIGATORIO): Contenido vegetal en el centro ≥ 15%.
                           Si no se cumple → rechazo.
+
+    PASO 2b (OBLIGATORIO): Verde de color plano ≥ 50% → rechazo (mapa, dibujo, captura).
 
     PASO 3 (ADVERTENCIA): Textura fuera de rango → advertencia (no rechaza).
 
@@ -97,6 +113,14 @@ def validar_imagen(img_rgb: np.ndarray, probs_ensemble: np.ndarray) -> dict:
             f"({centro*100:.1f}%). La hoja debería estar centrada."
         )
 
+    # ----- PASO 2b: Verde liso, sin textura de foto (OBLIGATORIO) -----
+    verde_plano = analizar_verde_plano(img_rgb)
+    if razones_rechazo == [] and verde_plano >= 0.5:
+        razones_rechazo.append(
+            f"El verde de la imagen es de color plano ({verde_plano*100:.0f}% sin textura). "
+            f"Parece un mapa, dibujo o captura de pantalla, no una foto de una hoja."
+        )
+
     # ----- PASO 3: Textura (solo advertencia) -----
     textura_ok = (
         0.02 <= textura['densidad_bordes'] <= 0.35 and
@@ -120,12 +144,23 @@ def validar_imagen(img_rgb: np.ndarray, probs_ensemble: np.ndarray) -> dict:
             f"La imagen podría ser distinta a las del entrenamiento."
         )
 
+    # ----- PASO 5: Desacuerdo entre las redes del ensamble (marca dudosa) -----
+    hay_desacuerdo = bool(votos) and len(set(votos.values())) > 1
+    if hay_desacuerdo:
+        detalle = ', '.join(f"{m}: {c}" for m, c in votos.items())
+        advertencias.append(
+            f"Resultado dudoso: las redes del ensamble no coinciden ({detalle}). "
+            f"Toma otra foto o consulta a un técnico."
+        )
+
     es_valido = len(razones_rechazo) == 0
 
     return {
         'valido': es_valido,
         'razon': ' '.join(razones_rechazo) if razones_rechazo else 'Imagen válida.',
         'advertencias': advertencias,
+        'dudosa': hay_desacuerdo,
+        'ratio_verde_plano': verde_plano,
         'max_confianza': max_prob,
         'entropia': entropy,
         'ratio_verde': verde,
